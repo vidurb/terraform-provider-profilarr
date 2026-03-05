@@ -9,6 +9,8 @@ description: |-
 
 The Profilarr provider is used to manage Arr instances configured in Profilarr.
 
+(Only compatible with Profilarr V2 fork by vidurb)
+
 ## Example Usage
 
 ```terraform

@@ -10,7 +10,7 @@ import (
 	profilarr "github.com/vidurb/profilarr/terraform-provider-profilarr/internal/provider"
 )
 
-var version string = "0.1.0"
+var version string = "0.1.1"
 
 func main() {
 	var debug bool

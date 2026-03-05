@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework/action"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
@@ -12,6 +13,7 @@ import (
 )
 
 var _ provider.Provider = &ProfilarrProvider{}
+var _ provider.ProviderWithActions = &ProfilarrProvider{}
 
 type ProfilarrProvider struct {
 	version string
@@ -70,6 +72,13 @@ func (p *ProfilarrProvider) Configure(ctx context.Context, req provider.Configur
 
 	resp.DataSourceData = c
 	resp.ResourceData = c
+	resp.ActionData = c
+}
+
+func (p *ProfilarrProvider) Actions(ctx context.Context) []func() action.Action {
+	return []func() action.Action{
+		NewArrInstanceSyncAction,
+	}
 }
 
 func (p *ProfilarrProvider) Resources(ctx context.Context) []func() resource.Resource {

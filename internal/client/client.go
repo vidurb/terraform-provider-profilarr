@@ -234,6 +234,42 @@ func (c *Client) DeleteArrInstance(id int) error {
 	return nil
 }
 
+// InstanceSyncSuccessResponse is the response from triggering an instance sync.
+type InstanceSyncSuccessResponse struct {
+	Success         bool `json:"success"`
+	QualityProfiles *struct {
+		ItemsSynced int `json:"itemsSynced"`
+	} `json:"qualityProfiles,omitempty"`
+	DelayProfiles *struct {
+		ItemsSynced int `json:"itemsSynced"`
+	} `json:"delayProfiles,omitempty"`
+	MediaManagement *struct {
+		ItemsSynced int `json:"itemsSynced"`
+	} `json:"mediaManagement,omitempty"`
+}
+
+// TriggerArrInstanceSync triggers a full inline sync for the Arr instance.
+func (c *Client) TriggerArrInstanceSync(instanceID int) (*InstanceSyncSuccessResponse, error) {
+	resp, err := c.do(http.MethodPost, fmt.Sprintf("/arr/instances/%d/sync", instanceID), nil)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode == http.StatusConflict {
+		return nil, fmt.Errorf("sync already in progress: %s", parseError(resp))
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("trigger sync for instance %d: %s - %s", instanceID, resp.Status, parseError(resp))
+	}
+
+	var out InstanceSyncSuccessResponse
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		return nil, fmt.Errorf("decode sync response: %w", err)
+	}
+	return &out, nil
+}
+
 // ---------------------------------------------------------------------------
 // ARR Catalogs (read-only)
 // ---------------------------------------------------------------------------
